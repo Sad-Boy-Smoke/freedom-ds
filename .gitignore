@@ -1,0 +1,15 @@
+# Build artifacts
+*.exe
+*.test
+*.out
+bin/
+
+# Local configuration
+config.json
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
