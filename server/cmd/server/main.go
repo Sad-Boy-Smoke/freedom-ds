@@ -5,6 +5,7 @@ import (
 	"log"
 
 	"freedom/server/internal/config"
+	"freedom/server/internal/network"
 )
 
 const (
@@ -20,8 +21,21 @@ func printBanner() {
 	fmt.Println("================================")
 }
 
-func startServer(cfg config.ServerConfig) {
+func startServer(cfg config.ServerConfig) error {
 	fmt.Printf("Starting server on port %d ... \n", cfg.Port)
+	listener, err := network.ListenTCP(cfg.Port)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	fmt.Printf("Listening on %s\n", listener.Addr())
+	for {
+		conn, err := listener.Accept()
+		if err != nil {
+			return err
+		}
+		network.HandleConnection(conn)
+	}
 }
 
 func printServerConfig(cfg config.ServerConfig) {
@@ -42,6 +56,9 @@ func main() {
 		log.Fatalf("Configuration error: %v", err)
 	}
 	printServerConfig(cfg)
-	startServer(cfg)
+	err = startServer(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 }
